@@ -1,5 +1,118 @@
-# Cross-Repo Contracts — Auto-synced from registry@3a7590e
+# Cross-Repo Contracts — Auto-synced from registry@fe8ce66
 # DO NOT EDIT — this file is overwritten on every registry change
+
+
+<!-- source: contracts/3iatlas-node-standard.md -->
+# 3iAtlas Node Standard v1.0
+
+**Status:** Owner standard, 2026-11-29. Governance writing is parked, so there is no ratifying ADR yet. That is recorded as one line in [GOVERNANCE-BACKLOG.md](../GOVERNANCE-BACKLOG.md).
+**Version:** v1.0. A change to any rule bumps this version.
+**Home:** this file, in `sparxstar-architecture-governance-registry`. It is the only copy. Consumer repositories receive it in `.github/instructions/governance/contracts.compiled.md` through governance-sync. Nobody copies it by hand.
+**Applies to:** every `sparxstar-3iatlas-*` repository, and every other repository serving 3iAtlas users (Starmus, the files node, Shine).
+**Builds on:** the documents linked in each section. This standard links them and does not restate them. Where a linked document and this file disagree, the linked document wins and this file is corrected.
+**Infrastructure authority:** the [Starisian Infrastructure Contract Specification (SICS)](https://github.com/Starisian-Technologies/sparxstar-infrastructure-contract-specification/blob/main/starisian-infrastructure-contract-specification.md) is the highest authority for infrastructure invariants (SICS §2.1). §4 cites SICS where SICS already covers a rule. The rules SICS does not yet contain are listed in §6. They are not added to SICS from this repository (SICS §2.7).
+
+A repository is **done** only when every item below is met and its conformance tests pass in CI.
+
+---
+
+## 1. Process
+
+- Releases, pinning, review, CI cost and Dependabot work as written in `sparxstar-code-conformance`:
+  - Releases: [REUSABLE-WORKFLOWS.md, Releases (ADR-053)](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#releases-adr-053), including [When to release](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#when-to-release). The decisions behind it are [ADR-053](../standards/decisions/ADR-053-one-release-convention.md), [ADR-054](../standards/decisions/ADR-054-contract-sync-opens-release-pull-requests.md) and [ADR-055](../standards/decisions/ADR-055-release-images-go-to-ghcr.md).
+  - Pinning: [Pin strategy](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#pin-strategy) and [Pin an exact release tag](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#pin-an-exact-release-tag).
+  - Review: [Central review migration](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/cross-repo/cross-repo-access-and-installation.md#central-review-migration-owner-instruction-2026-11-21) in `cross-repo/cross-repo-access-and-installation.md`. The decisions behind it are [ADR-048](../standards/decisions/ADR-048-centralize-provider-review-execution.md) and the merge gate in [ADR-037](../standards/decisions/ADR-037-merge-gate-green-ci-and-zero-open-review-threads.md).
+  - CI cost and Dependabot: [CI cost rules](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#ci-cost-rules), with [ADR-058](../standards/decisions/ADR-058-dependabot-updates-merge-before-ci.md).
+  - Cross-repo access and credential names: [cross-repo/cross-repo-access-and-installation.md](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/cross-repo/cross-repo-access-and-installation.md), with [ADR-056](../standards/decisions/ADR-056-workflow-credential-allowlist.md).
+- `.github/instructions/invariants.md` and `docs/data-inventory.md` exist and are current.
+
+## 2. Platform services: what every app must do
+
+Each app builds only from the service's contract and conformance kit in [`sparxstar-contracts-registry`](https://github.com/Starisian-Technologies/sparxstar-contracts-registry/tree/main/Contracts) (`Contracts/sparxstar-3iatlas-<service>-node/`), pinned to a kit version.
+
+- **Identity.**
+  - Sign-in goes only through Identity's hosted pages, using authorization code with PKCE.
+  - Tokens are held in memory only.
+  - The app has no sign-in or sign-up screens of its own.
+  - Server-side callers use their own service client.
+  - Sources:
+    - Credential classes and audiences: [ADR-020](../standards/decisions/ADR-020-token-class-audiences.md) and [INV-015](../standards/invariants.md#inv-015--a-credential-is-valid-for-exactly-one-resource-in-exactly-one-class).
+    - Token exchange for delegated calls: [ADR-044](../standards/decisions/ADR-044-delegated-tokens-by-token-exchange.md).
+    - Machine-client registration: [ADR-050](../standards/decisions/ADR-050-machine-client-registrations-are-reviewed-migrations.md).
+    - Hosted authorization code + PKCE: [ADR-045](../standards/decisions/ADR-045-identity-device-trust-boundary-for-3iatlas-sso.md), still Proposed.
+- **Consent.**
+  - Service consent is asked at first use.
+  - A live Consent evaluation runs before every protected action and before every queued job starts.
+  - Stop signals are honoured idempotently, and the app resumes from "changes since".
+  - Apps that create works ask for per-work Publication and Social-sharing consent.
+  - Service-level consent is specified in [Consent Node ↔ Consuming Services: Service-Level Consent](consent-node-service-consent.md), with [ADR-047](../standards/decisions/ADR-047-3iatlas-runs-without-helios-or-sirus.md) and [ADR-049](../standards/decisions/ADR-049-service-level-consent-checks-and-withdrawal-signals.md). Follow that contract; this standard does not restate it.
+- **Error Intake.**
+  - Server errors are reported as a registered service client. The audience is in [ADR-051](../standards/decisions/ADR-051-error-intake-service-audience.md).
+  - Browser errors go through the Error Intake browser SDK once it is released. The SDK is loaded only when an error occurs.
+- **Device Trust.**
+  - Device checks are done exactly as its contract requires.
+  - Sources: [ADR-042](../standards/decisions/ADR-042-device-key-proof-at-refresh-is-nonce-bound.md), [ADR-043](../standards/decisions/ADR-043-device-trust-contract-v1-v2-migration-window.md) and the kit at `Contracts/sparxstar-3iatlas-device-trust-node/`.
+
+Each app runs all four services' shared test suites against their mocks in CI.
+
+## 3. Platform services: what each service must publish
+
+Identity, Consent, Error Intake and Device Trust each publish a conformance kit in `sparxstar-contracts-registry`. A kit contains:
+
+- the versioned contract;
+- a mock that runs in an app's CI with no secrets;
+- a shared test suite that covers every app obligation;
+- a one-page integration guide.
+
+Each service passes its own suite.
+
+**State of the kits at `sparxstar-contracts-registry@7a689c0`.** All four service directories exist and each has a `conformance/` folder with `check-vectors.mjs` and a README. Identity, Consent and Error Intake keep `conformance/vectors.json`. Device Trust keeps its vectors under `v1/vectors/` and `v2/vectors/`. No kit yet contains a mock or an integration guide, so this section is not met for any service. If the code changes, this paragraph is corrected.
+
+## 4. Runtime and deploy
+
+**Process and container:**
+
+- The service runs in a container behind the host's nginx, published on 127.0.0.1 only.
+  - SICS [§3.6.3](https://github.com/Starisian-Technologies/sparxstar-infrastructure-contract-specification/blob/main/starisian-infrastructure-contract-specification.md#36-application-reachability) requires that the application be reachable only through the compliant stack, and the 127.0.0.1 binding is how this standard meets it.
+  - SICS [§3.5.6](https://github.com/Starisian-Technologies/sparxstar-infrastructure-contract-specification/blob/main/starisian-infrastructure-contract-specification.md#35-recording-pipeline-route) requires the same for an upload (TUS) backend.
+  - nginx is this standard's choice. SICS prescribes behaviour, not technology (SICS §1.1).
+  - The perimeter behaviour SICS §3.1–§3.4 and §3.6.1, §3.6.2 and §3.6.4 require applies in full.
+- A deploy doc covers build, run, verify and rollback.
+- Production deploys only tagged releases (ADR-053, ADR-055).
+
+**Secrets:**
+
+- Secrets load through one module.
+- Until the key vault exists, secrets sit in a root-only (0600) env file.
+- No secret is ever logged.
+- [ADR-056](../standards/decisions/ADR-056-workflow-credential-allowlist.md) governs CI credentials. Runtime secret handling is the subject of [ADR-057](../standards/decisions/ADR-057-secrets-management-credential-isolation-disclosure-prevention.md), still Proposed.
+
+**Databases:**
+
+- `sslmode=verify-full` with a CA file.
+- Separate migration and least-privilege runtime roles.
+- Migrations run from the release image.
+- A configurable pool cap.
+- No provider-specific assumptions.
+- Encrypted backups held outside the database provider.
+
+## 5. Status
+
+Each repository keeps a short **Standard status** section in its README. It lists each item above as met, partial or missing, and names the kit versions in use.
+
+## 6. Infrastructure invariants this standard needs that SICS does not yet contain
+
+SICS v0.2 holds only sections 1–3. Sections 4–10 are pending. None of these is in SICS today. Adding them is a SICS amendment, made in that repository only (SICS §2.7).
+
+1. A deploy document covering build, run, verify and rollback.
+2. Production runs only tagged, immutable release artifacts.
+3. Secrets load through one path, are protected at rest (0600, root-only until the key vault exists), and are never written to logs. SICS §3.3.3 governs what logs must contain, not what they must exclude.
+4. Database connections use TLS with full server verification (`verify-full` against a pinned CA).
+5. Separate database roles for migration and for least-privilege runtime.
+6. Migrations run from the release artifact being deployed.
+7. A configurable cap on the database connection pool.
+8. No provider-specific assumptions in the database layer. SICS §1.2 places storage providers outside its scope, so this needs a scope change as well as an invariant.
+9. Encrypted backups held outside the database provider. The same SICS §1.2 scope note applies.
 
 
 <!-- source: contracts/consent-node-service-consent.md -->
