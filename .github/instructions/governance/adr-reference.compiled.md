@@ -1,4 +1,4 @@
-# Platform Decisions — Auto-synced from registry@a347b6b
+# Platform Decisions — Auto-synced from registry@3a7590e
 # DO NOT EDIT — this file is overwritten on every registry change
 
 - ADR-001: Relational canonical record; graph is derived projection only
