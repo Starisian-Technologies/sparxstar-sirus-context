@@ -1,4 +1,4 @@
-# Coding agent review rules — Auto-synced from registry@f184542
+# Coding agent review rules — Auto-synced from registry@8f539bf
 # DO NOT EDIT
 # Coding agent review and merge rules
 
@@ -17,19 +17,16 @@ Amazon Q until migration. A legacy Claude missing-key failure is known and is
 not a merge blocker under this owner ruling; unrelated CI failures are not
 waived. Never add AI provider keys to consumer repositories.
 
-## Dependabot updates (ADR-058)
+## Dependabot updates (ADR-059)
 
-- Dependabot PRs merge without waiting for CI; CI then runs once on the
-  default branch. Resolve any open review thread first.
-- If the default branch goes red, fix forward or revert the offending update
-  immediately. Nothing else merges ahead of that fix.
-- Never cut a release (including merging a release PR) or deploy from a red
-  default branch.
-- Exception: a repository that deploys automatically on merge (WordPad, and
-  any other repository whose merge triggers a deploy) merges Dependabot PRs
-  only on green CI.
-- Every repository uses the shared `.github/dependabot.yml` template from the
-  reusable-CI repository (`caller-templates/dependabot.yml`).
+- Apply ADR-037 to Dependabot. Merge only after required CI passes on the
+  current head, required reviews and approvals are complete, and all open
+  review threads are resolved.
+- Fix or revert a red default branch before merging unrelated changes.
+  Never release or deploy from a red default branch.
+- Use the shared Dependabot template. Group compatible weekly updates,
+  separate potentially breaking major updates, and process urgent security
+  updates outside the weekly schedule.
 
 ## Other pull requests
 
