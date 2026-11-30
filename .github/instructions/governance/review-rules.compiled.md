@@ -1,4 +1,4 @@
-# Coding agent review rules — Auto-synced from registry@237c59d
+# Coding agent review rules — Auto-synced from registry@72ff728
 # DO NOT EDIT
 # Coding agent review and merge rules
 
