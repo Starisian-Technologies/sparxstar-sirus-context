@@ -1,4 +1,4 @@
-# Cross-Repo Contracts — Auto-synced from registry@8f539bf
+# Cross-Repo Contracts — Auto-synced from registry@41055c8
 # DO NOT EDIT — this file is overwritten on every registry change
 
 
@@ -115,14 +115,16 @@ SICS v0.2 holds only sections 1–3. Sections 4–10 are pending. None of these 
 9. Encrypted backups held outside the database provider. The same SICS §1.2 scope note applies.
 
 
-<!-- source: contracts/consent-node-service-consent.md -->
+<!-- source: sparxstar-contracts-registry@ce140d2aabcfa0c9677603d85d562286cf46ea70 -->
 # Cross-Repo Contract — Consent Node ↔ Consuming Services: Service-Level Consent
 
-**Status:** Accepted with [ADR-049](../standards/decisions/ADR-049-service-level-consent-checks-and-withdrawal-signals.md) (owner rulings, 2026-11-22; text drafted by Claude). The parts marked **NEW** are not built yet. Each one names the repository that builds it.
-**Home:** this file, in `sparxstar-architecture-governance-registry`. It is the only copy. Consumer repositories receive it in `.github/instructions/governance/contracts.compiled.md` through governance-sync. Nobody copies it by hand.
+**Status:** Accepted with [ADR-049](https://github.com/Starisian-Technologies/sparxstar-architecture-governance-registry/blob/main/standards/decisions/ADR-049-service-level-consent-checks-and-withdrawal-signals.md) (owner rulings, 2026-11-22; text drafted by Claude). The parts marked **NEW** are not built yet. Each one names the repository that builds it.
+**Home:** Contracts Registry. Consent Node publishes this contract under
+ADR-049. Bound consumers run the shared conformance suite.
+
 **Executable conformance:** `sparxstar-contracts-registry`, `Contracts/sparxstar-3iatlas-consent-node/conformance/vectors.json`. Both sides run that one suite (§9). The suite is derived from this file. If the two disagree, this file wins and the suite is corrected.
 **Parties:** Consent Node (`sparxstar-3iatlas-consent-node`) is the producer. Every 3iAtlas service that acts for a person under that person's consent is a consumer. The first consumer is Shine (`sparxstar-shine`).
-**Builds on:** [ADR-047](../standards/decisions/ADR-047-3iatlas-runs-without-helios-or-sirus.md) decisions 2–4 (Consent Node owns consent; consent is per person, per whole service; checked at the moment of the action); [ADR-020](../standards/decisions/ADR-020-token-class-audiences.md) and [ADR-044](../standards/decisions/ADR-044-delegated-tokens-by-token-exchange.md) (credential classes and audiences); [INV-015](../standards/invariants.md#inv-015--a-credential-is-valid-for-exactly-one-resource-in-exactly-one-class).
+**Builds on:** [ADR-047](https://github.com/Starisian-Technologies/sparxstar-architecture-governance-registry/blob/main/standards/decisions/ADR-047-3iatlas-runs-without-helios-or-sirus.md) decisions 2–4 (Consent Node owns consent; consent is per person, per whole service; checked at the moment of the action); [ADR-020](https://github.com/Starisian-Technologies/sparxstar-architecture-governance-registry/blob/main/standards/decisions/ADR-020-token-class-audiences.md) and [ADR-044](https://github.com/Starisian-Technologies/sparxstar-architecture-governance-registry/blob/main/standards/decisions/ADR-044-delegated-tokens-by-token-exchange.md) (credential classes and audiences); [INV-015](https://github.com/Starisian-Technologies/sparxstar-architecture-governance-registry/blob/main/standards/invariants.md#inv-015--a-credential-is-valid-for-exactly-one-resource-in-exactly-one-class).
 **Facts read at:** `sparxstar-3iatlas-consent-node@00881c5` and `sparxstar-shine@2f64cd2`. Where this file cites code, the code is the truth. If the code changes, this file is corrected.
 
 ---

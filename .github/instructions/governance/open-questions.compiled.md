@@ -1,4 +1,4 @@
-# Open Questions — Auto-synced from registry@8f539bf
+# Open Questions — Auto-synced from registry@41055c8
 # DO NOT EDIT
 
 # Open Questions
@@ -274,15 +274,8 @@ the sole canonical home.** Stated by role, per this registry's rule against
 client-specific names in canonical decision text; the repository is identified
 in item 2 of the question above.
 
-Two different things, deliberately kept apart:
-
-- **The ruling is made.** Teams act on it now; it is not still under
-  discussion, and this question is not awaiting an answer.
-- **It becomes platform law when
-  [ADR-033](decisions/ADR-033-canonical-home-for-rlc-spec-v4.md) is Accepted.**
-  That record is `Proposed`. Until it is ratified, cite the ruling, not a
-  binding ADR — and the consequences live in ADR-033 rather than being restated
-  here.
+The canonical-home ruling was ratified by
+[ADR-033](decisions/ADR-033-canonical-home-for-rlc-spec-v4.md).
 
 Not resolved by this ruling: whether the `rlc-games` registry key and the
 engine's `aiwa-rwc-rsc` key describe two products or one. Tracked as OQ-020.
@@ -317,48 +310,17 @@ A floor set from architecture rather than from what the measurements require is
 how the platform-wide 16 kHz cap arose in the first place. Routes to AIWA +
 the acoustic-analysis owner. ADR-035's Consequences carry a starting point for
 them to react to; no repository may implement a value before it is ruled on.
-## OQ-022 — Which repository is the single home for the Starmus↔ESU intake contract? [OPEN]
+## OQ-022 — Which repository is the single home for the Starmus↔ESU intake contract? [RESOLVED 2026-11-30]
 
-[ADR-034](decisions/ADR-034-capture-experience-vs-audio-lifecycle-split.md)
-filed the Starmus↔ESU seam in this registry as
-[`contracts/spoken-audio-asset-to-records.md`](../contracts/spoken-audio-asset-to-records.md).
-The 2026-09-10 owner ruling describes the same seam as the **Starmus–ESU Intake
-Contract** and raised a separate contracts repository as its home.
-[ADR-038](decisions/ADR-038-spoken-audio-node-is-a-node-service.md) records the
-ruling's substance and deliberately does **not** settle the home: its text says
-the contract is defined once, in one home, with both builders, and routes the
-choice of repository here.
+The Phase 1 technical ruling assigns publication to the Spoken Audio Node
+(`starmus-audio-recorder`) in the contracts registry. ESU
+(`sparxstar-esu-mcp`) runs the consumer conformance tests.
+[ADR-038](decisions/ADR-038-spoken-audio-node-is-a-node-service.md) still
+governs the delivery direction. Open record shapes remain open.
 
-A note on the candidate's name, because it has already caused one broken
-reference: the session said "platform-contracts", and this registry's
-[2026-08-24 repository-reference correction report](../docs/reports/2026-08-24-repository-reference-correction-report.md)
-records that `sparxstar-platform-contracts` does not exist while
-`sparxstar-contracts-registry` does. So the candidate, if it is chosen, is
-`sparxstar-contracts-registry` — or a new repository someone decides to create,
-which is a different answer and should be said out loud rather than implied by a
-name.
-
-That is two candidate homes for one fact, which is the condition the platform's
-one-home rule exists to prevent. Unanswered:
-
-1. Whether seam contracts live in this registry alongside the ADRs that create
-   them, or in a separate contracts repository that both builders depend on as a
-   versioned package. If a separate one, it is `sparxstar-contracts-registry` or
-   a new repository created for the purpose — not the `platform-contracts` name
-   the session used, which resolves to nothing, as the paragraph above records.
-2. If a separate repository, what happens to
-   `contracts/spoken-audio-asset-to-records.md` specifically — moved, or left as
-   the record with a package generated from it. This question is about the
-   intake seam only. The capture→ingestion and elicitation-pacing contracts are
-   separate seams and moving them is not asked here, nor implied by an answer
-   to this.
-3. Which side's CI runs the shared conformance suite the contract calls for.
-
-This is a governance-home question, not an architecture one: both answers work
-technically, and the cost of getting it wrong is a duplicated contract that
-drifts. Until it is ruled on, neither builder implements a guessed wire shape
-and the contract text stays where ADR-034 put it. Filed 2026-09-10 from the
-Starmus repo-split cleanup session.
+The [existing contract path](../contracts/spoken-audio-asset-to-records.md)
+continues to serve consumers until the receiving contract, its references
+and compatibility are verified.
 
 ## OQ-023 — Who owns consent, rights, and the CMS host for the spoken-audio stack? [OPEN]
 

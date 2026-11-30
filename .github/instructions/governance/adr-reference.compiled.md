@@ -1,4 +1,4 @@
-# Platform Decisions — Auto-synced from registry@8f539bf
+# Platform Decisions — Auto-synced from registry@41055c8
 # DO NOT EDIT — this file is overwritten on every registry change
 
 - ADR-001: Relational canonical record; graph is derived projection only
@@ -60,3 +60,4 @@
 - ADR-057: Secrets Management, Credential Isolation, and Disclosure Prevention
 - ADR-058: Dependabot updates merge without waiting for CI; main is fixed forward, and nothing ships from a red main
 - ADR-059: Dependabot updates require green CI before merge
+- ADR-060: Clarify references in the reward authority decision
