@@ -1,4 +1,4 @@
-# Cross-Repo Contracts — Auto-synced from registry@402829c
+# Cross-Repo Contracts — Auto-synced from registry@5538a98
 # DO NOT EDIT — this file is overwritten on every registry change
 
 
