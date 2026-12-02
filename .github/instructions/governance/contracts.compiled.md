@@ -1,4 +1,4 @@
-# Cross-Repo Contracts — Auto-synced from registry@d408d6d
+# Cross-Repo Contracts — Auto-synced from registry@4642705
 # DO NOT EDIT — this file is overwritten on every registry change
 
 
@@ -22,7 +22,7 @@ A repository is **done** only when every item below is met and its conformance t
   - Releases: [REUSABLE-WORKFLOWS.md, Releases (ADR-053)](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#releases-adr-053), including [When to release](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#when-to-release). The decisions behind it are [ADR-053](../standards/decisions/ADR-053-one-release-convention.md), [ADR-054](../standards/decisions/ADR-054-contract-sync-opens-release-pull-requests.md) and [ADR-055](../standards/decisions/ADR-055-release-images-go-to-ghcr.md).
   - Pinning: [Pin strategy](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#pin-strategy) and [Pin an exact release tag](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#pin-an-exact-release-tag).
   - Review: [Central review migration](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/cross-repo/cross-repo-access-and-installation.md#central-review-migration-owner-instruction-2026-11-21) in `cross-repo/cross-repo-access-and-installation.md`. The decisions behind it are [ADR-048](../standards/decisions/ADR-048-centralize-provider-review-execution.md) and the merge gate in [ADR-037](../standards/decisions/ADR-037-merge-gate-green-ci-and-zero-open-review-threads.md).
-  - CI cost and Dependabot: [CI cost rules](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#ci-cost-rules), with [ADR-058](../standards/decisions/ADR-058-dependabot-updates-merge-before-ci.md).
+  - CI cost and Dependabot: [CI cost rules](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/REUSABLE-WORKFLOWS.md#ci-cost-rules), with [ADR-059](../standards/decisions/ADR-059-dependabot-requires-green-ci.md).
   - Cross-repo access and credential names: [cross-repo/cross-repo-access-and-installation.md](https://github.com/Starisian-Technologies/sparxstar-code-conformance/blob/main/cross-repo/cross-repo-access-and-installation.md), with [ADR-056](../standards/decisions/ADR-056-workflow-credential-allowlist.md).
 - `.github/instructions/invariants.md` and `docs/data-inventory.md` exist and are current.
 
