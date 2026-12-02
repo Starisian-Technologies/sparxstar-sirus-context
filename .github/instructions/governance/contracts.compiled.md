@@ -1,13 +1,12 @@
-# Cross-Repo Contracts — Auto-synced from registry@4642705
+# Cross-Repo Contracts — Auto-synced from registry@cbccd88
 # DO NOT EDIT — this file is overwritten on every registry change
-
 
 <!-- source: contracts/3iatlas-node-standard.md -->
 # 3iAtlas Node Standard v1.0
 
 **Status:** Owner standard, 2026-11-29. Governance writing is parked, so there is no ratifying ADR yet. That is recorded as one line in [GOVERNANCE-BACKLOG.md](../GOVERNANCE-BACKLOG.md).
 **Version:** v1.0. A change to any rule bumps this version.
-**Home:** this file, in `sparxstar-architecture-governance-registry`. It is the only copy. Consumer repositories receive it in `.github/instructions/governance/contracts.compiled.md` through governance-sync. Nobody copies it by hand.
+**Home:** The [Product Specification Registry](https://github.com/Starisian-Technologies/sparxstar-product-specification-registry/blob/main/specs/3iAtlas/3iatlas-suite/3iatlas-node-standard.md) owns the Node Standard. This path is retained for governance snapshots and existing references.
 **Applies to:** every `sparxstar-3iatlas-*` repository, and every other repository serving 3iAtlas users (Starmus, the files node, Shine).
 **Builds on:** the documents linked in each section. This standard links them and does not restate them. Where a linked document and this file disagree, the linked document wins and this file is corrected.
 **Infrastructure authority:** the [Starisian Infrastructure Contract Specification (SICS)](https://github.com/Starisian-Technologies/sparxstar-infrastructure-contract-specification/blob/main/starisian-infrastructure-contract-specification.md) is the highest authority for infrastructure invariants (SICS §2.1). §4 cites SICS where SICS already covers a rule. The rules SICS does not yet contain are listed in §6. They are not added to SICS from this repository (SICS §2.7).
@@ -113,7 +112,6 @@ SICS v0.2 holds only sections 1–3. Sections 4–10 are pending. None of these 
 7. A configurable cap on the database connection pool.
 8. No provider-specific assumptions in the database layer. SICS §1.2 places storage providers outside its scope, so this needs a scope change as well as an invariant.
 9. Encrypted backups held outside the database provider. The same SICS §1.2 scope note applies.
-
 
 <!-- source: sparxstar-contracts-registry@ce140d2aabcfa0c9677603d85d562286cf46ea70 -->
 # Cross-Repo Contract — Consent Node ↔ Consuming Services: Service-Level Consent
@@ -302,14 +300,13 @@ The single suite is `sparxstar-contracts-registry` `Contracts/sparxstar-3iatlas-
 - **Dead-letter redrive.** After three attempts Consent Node stops pushing a signal, and the consumer catches up from the feed when it sees a gap. Whether Consent Node should also re-push dead-lettered signals is Consent Node's decision to make.
 - **Rate limits.** Consent Node limits checks per calling service and per person checked (`CONSENT-NODE-CONTRACT-v1.md` §12, `sparxstar-contracts-registry`). A rate-limited check is refused (§4.4). How a consumer schedules its dispatch to stay under those limits is the consumer's concern.
 
-
 <!-- source: contracts/cross-repo-lineage-node-contract.md -->
 # Cross-Repo Lineage-Node Contract
 
 > **Disclosure:** Internal. Adjacent to Patent Family A (community-weighted intelligence / extraction layers) and Family C (provenance + governed-record mechanism). Do not route externally; clear with patent strategy before any public posting. Reference by registry ID only once assigned.
 
 **Status:** Accepted (2026-06-16, platform-standards owner). **Invariant 7 is normative.** Registry ID assignment remains an operational follow-up — not self-minted; assigned by the registry owner.
-**Home:** `sparxstar-architecture-governance-registry`.
+**Home:** The Contracts Registry owns [shared lineage serialization](https://github.com/Starisian-Technologies/sparxstar-contracts-registry/blob/main/Contracts/sparxstar-contracts-registry/cross-repo-lineage-node-contract.md) and assigns reserved IDs. Governance retains invariant enforcement. This path is retained for existing consumers.
 **Concretizes:** GAL clauses 4–5 (the "one shared model, serialization specified elsewhere" that GAL deliberately deferred) and the language-event fields the LRPL-IC will carry.
 **Dependency status:** the ADR-012 amendment (ADR-017, identity vocabulary) is **Accepted** as of 2026-06-16. LRPL-IC remains open and continues to apply as a sovereignty decision (Muhammed) — the language-event fields below are reserved by name; their canonicity semantics finalize when LRPL-IC is Accepted.
 **Consumers (project into this shape; none mints a local variant):** WordPad, Prosody Reader, DVE, ESU/Yahura, Helios, Dictionary, Mḗh₁n̥s, the Librarian (ADR-009), Anansi (ADR-010), and any future capture, extraction, or governance surface.
@@ -397,12 +394,11 @@ Fields are required on every node unless marked **conditional** (present only on
 
 Drafted in the WordPad ↔ corpus governance session as GAL's deferred sibling (c), after WordPad surfaced that "one shared model" had no concrete home. Ratified 2026-06-16 by the platform-standards owner; ratification consciously scoped — LRPL-IC and tutor identity remain open, and the T&S/CSAM and Legal/Compliance standards are unaffected.
 
-
 <!-- source: contracts/elicitation-pacing-sync.md -->
 # Contract: Elicitation Pacing ↔ Recorder
 
 **Status:** Its **division of responsibility and its prohibitions bind** — [ADR-036](../standards/decisions/ADR-036-elicitation-pacing-is-not-acoustic-prosody.md) was Accepted on 2026-09-12. The items under *Still owed* are unsettled and neither side implements a guess at them.
-**Home:** this registry.
+**Home:** Prosody Reader publishes the [pacing contract](https://github.com/Starisian-Technologies/sparxstar-contracts-registry/blob/main/Contracts/sparxstar-3iatlas-prosody-reader/elicitation-pacing-sync.md) in the Contracts Registry. This path is retained for compatibility.
 **Sides:** the **elicitation pacing package** (emitter) and any **host that records or plays audio** alongside it — today the capture UI package, embedded by a product.
 **Concretizes:** ADR-036's rule that the reader synchronizes through injected adapters and typed events, never shared globals.
 
@@ -492,7 +488,6 @@ The elicitation pacing package's own contract test suite — `tests/contract/`
 and the event names. A host binding to a name not in that suite is binding to
 something this contract does not promise.
 
-
 <!-- source: contracts/governed-artifact-lineage.md -->
 # Platform Invariant — Governed Artifact Lineage (GAL)
 
@@ -577,7 +572,6 @@ Each artifact MUST declare its purpose so the correct authorities attach; an art
 
 Developed across the WordPad ↔ DVE governance review session and hardened against California, US, and Gambian legal-accuracy reviews. On acceptance, a ratifying ADR records the decision and the *structure* moves to **Accepted**; the legal, sovereignty, retention, and patent clauses remain individually pending until their owners ratify.
 
-
 <!-- source: contracts/language-relationship-and-influence-context.md -->
 # Platform Invariant — Language Relationship & Influence Context (LRPL-IC)
 
@@ -633,15 +627,12 @@ The corpus captures the language people actually speak and write — not diction
 
 Developed in the WordPad ↔ corpus governance session from the multilingual-user reality: the same classroom holds native writers, first-time-mother-tongue writers, and L2 learners; users move across Mandinka, Wolof, Fula, and family languages over time. Ratifying authority: platform-standards owner. Canonicity weighting reserved to the designated language authority.
 
-
 <!-- source: contracts/spoken-audio-asset-to-records.md -->
 # Contract: Asset → Records
 
 **Status:** Its **ownership split and its prohibitions bind** — [ADR-034](../standards/decisions/ADR-034-capture-experience-vs-audio-lifecycle-split.md) and [ADR-036](../standards/decisions/ADR-036-elicitation-pacing-is-not-acoustic-prosody.md) were Accepted on 2026-09-12. Its **record shapes do not exist yet**: the items under *Still owed* are unsettled and neither side implements a guess at them.
-**Amended by:** [ADR-038](../standards/decisions/ADR-038-spoken-audio-node-is-a-node-service.md), which settles the delivery direction (owed item 3 below) and leaves the contract's single home open as OQ-022.
-**Home:** this registry — *where it lives today, not a settled answer.* Which
-repository is its single home is open as OQ-022, and this field moves when that
-is ruled on.
+**Amended by:** [ADR-038](../standards/decisions/ADR-038-spoken-audio-node-is-a-node-service.md), which settled the delivery direction (owed item 3 below). The registry home has since been settled under OQ-022.
+**Home:** Spoken Audio Node publishes the [asset-to-records contract](https://github.com/Starisian-Technologies/sparxstar-contracts-registry/blob/main/Contracts/starmus-audio-recorder/spoken-audio-asset-to-records.md) in the Contracts Registry. ESU runs consumer conformance. This path is retained for compatibility.
 **Sides:** the **Spoken Audio Node** (producer of assets and measurements) and **ESU** (holder of the reviewed linguistic record).
 **Concretizes:** ADR-034's assignment of transcript and translation records to ESU, and ADR-036's separation of measurement from interpretation.
 
@@ -708,13 +699,9 @@ ESU, or a meaning asserted by the Node, is a defect in this seam.
 **Read [ADR-038](../standards/decisions/ADR-038-spoken-audio-node-is-a-node-service.md)
 before adding anything here.** It is Accepted, and it settles far more of this
 seam in substance than the items below once implied. What remains owed is
-largely **shape**: how already-decided facts are serialized. Where that shape is
-written down is tracked by **OQ-022**, which is open and names two candidate
-homes — a separate contracts repository, and this file, which ADR-034 filed as
-the seam. This section does not pre-empt that: saying the shape "belongs to the
-intake contract" says which document, not which repository. An earlier revision
-of this section asked five questions that contradicted ADR-038; they are
-corrected below rather than left as a second reading of a ratified record.
+largely **shape**: how already-decided facts are serialized. OQ-022 settled the
+home for that shape, as recorded above. The remaining questions below track
+wire details and conformance.
 
 Each item names what is genuinely undecided and who owes it. **No answer is
 proposed here.**
@@ -733,7 +720,7 @@ proposed here.**
    identifier for the asset.
 
    It does not settle the **wire key**. Concrete field names belong to the
-   intake contract (item 3, home OQ-022), so a consumer must not read
+   published intake contract (item 3), so a consumer must not read
    `audio_asset_id` here as a ratified serialization key and start emitting it.
    Owed: the value's format, the wire representation, and — for derivatives —
    how a rendition in the ADR-038 ladder is addressed, given that the ladder
@@ -790,8 +777,7 @@ proposed here.**
    express it.
 
    Still owed on this item: nothing about direction; everything about shape.
-   The concrete field names belong to the intake contract, whose single home is
-   **OQ-022** — see below.
+   The concrete field names belong to the published intake contract.
 
 4. **The temporary-access protocol's shape, and it has two owners.** ADR-038
    decided the split: the **Node authorizes both upload and access**, and the
@@ -845,9 +831,8 @@ proposed here.**
    asked whether that relationship exists; it is ratified, and the question is
    withdrawn.
 
-   What remains is where the already-decided leg is written down: this
-   two-sided contract, ESU's own seam contract, or the intake contract whose
-   home is OQ-022. Owed jointly. It is a document question, not a shape one.
+   The Spoken Audio Node publishes this leg in the intake contract. ESU
+   verifies the consumer side through conformance tests.
 
    Identity on this leg is not a question either: rule 4 under `## Rules` already
    binds attribution to the platform's existing identity invariants, which this
@@ -859,12 +844,12 @@ a guessed identifier is not correctable by a later rename.
 
 ## Whose contract this is
 
-OQ-022 asks which repository is the single home for the Starmus↔ESU intake
-contract: this file, or a separate contracts repository — `sparxstar-contracts-registry`
-or one created for the purpose, not the `platform-contracts` name the session
-used, which resolves to no repository. Until that is
-ruled on, this file stays where ADR-034 put it and no second copy is written
-anywhere. The Spoken Audio Node models the intake event as a **domain** type and
+OQ-022 is closed. The Spoken Audio Node publishes the Starmus↔ESU intake
+contract in the Contracts Registry, and ESU runs the consumer conformance
+tests. This copy retains the original decision context and compatibility
+path.
+
+The Spoken Audio Node models the intake event as a **domain** type and
 ships no adapter mapping it to a wire format, which is what "no repository
 implements a guess" means in practice on this seam.
 
@@ -873,13 +858,12 @@ implements a guess" means in practice on this seam.
 A shared conformance suite binding both sides to the same cases, as with the
 capture seam. It does not exist yet; neither does the Node.
 
-
 <!-- source: contracts/spoken-audio-capture-to-ingestion.md -->
 # Contract: Capture → Ingestion
 
 **Status:** Its **division of responsibility and its prohibitions bind** — [ADR-034](../standards/decisions/ADR-034-capture-experience-vs-audio-lifecycle-split.md) and [ADR-035](../standards/decisions/ADR-035-capture-profiles-not-a-platform-audio-ceiling.md) were Accepted on 2026-09-12. Its **wire shape does not exist yet**: the items under *Still owed* are unsettled, and no side implements a guess at them. A binding contract with an open shape is the point — it stops either builder inventing the shape while the boundaries hold.
 **Corrected by:** [ADR-038](../standards/decisions/ADR-038-spoken-audio-node-is-a-node-service.md), which moves transport and storage off the Node — see the division of responsibility below.
-**Home:** this registry.
+**Home:** The Contracts Registry holds the separate [Files Node upload contract](https://github.com/Starisian-Technologies/sparxstar-contracts-registry/blob/main/Contracts/sparxstar-files-node/spoken-audio-upload.md) and [Spoken Audio Node asset-registration contract](https://github.com/Starisian-Technologies/sparxstar-contracts-registry/blob/main/Contracts/starmus-audio-recorder/spoken-audio-asset-registration.md). Capture UI consumes both. This path preserves the combined historical contract for compatibility.
 **Sides:** the **capture UI package** (producer), the **media ingest service** (transport), and the **Spoken Audio Node** (authorizer, and consumer of the registered asset). ADR-038 made this a three-party seam; it was written as two, and the clauses below name their owning party rather than saying "the consumer" or "both sides" — wording that left the transport's obligations unstated.
 **Concretizes:** ADR-034's role split at the point where a recording leaves the browser, and ADR-035's requirement that a capture profile travel with the asset.
 
@@ -1183,7 +1167,6 @@ Node registers. Two suites that agree today is the failure mode this replaces,
 and three parties make it likelier rather than less. The suite does not exist
 yet; it is part of standing up the Node and wiring it to the transport.
 
-
 <!-- source: contracts/the-locket-no-provider-held-key.md -->
 # Platform Invariant — The Locket: No Provider-Held Key to User Content
 
@@ -1236,4 +1219,3 @@ This is the cryptographic form of Layer 0 — The Locket in `SPARXSTAR_AIWA_Plat
 ## Provenance
 
 Maintainer ruling, session of 2026-08-10 (recorded in `WPAD-THREAT-MODEL-v0.5` §0.1). Grounded in `SPARXSTAR_AIWA_Platform_Vision_v3`, Layer 0 ("The Locket"), which marks the Locket's form as `[OPEN]` while its principle is locked — this invariant formalizes the locked principle.
-
