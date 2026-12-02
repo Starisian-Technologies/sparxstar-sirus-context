@@ -1,4 +1,4 @@
-# Invariants — Auto-synced from registry@e519b8f
+# Invariants — Auto-synced from registry@e737e97
 # DO NOT EDIT
 
 # Platform Invariants
