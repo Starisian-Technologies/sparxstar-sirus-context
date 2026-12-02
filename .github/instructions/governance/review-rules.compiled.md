@@ -1,4 +1,4 @@
-# Coding agent review rules — Auto-synced from registry@edbbc9a
+# Coding agent review rules — Auto-synced from registry@ee9fbaa
 # DO NOT EDIT
 # Coding agent review and merge rules
 
@@ -17,16 +17,13 @@ Amazon Q until migration. A legacy Claude missing-key failure is known and is
 not a merge blocker under this owner ruling; unrelated CI failures are not
 waived. Never add AI provider keys to consumer repositories.
 
-## Dependabot updates (ADR-059)
+## Dependabot updates (ADR-061)
 
-- Apply ADR-037 to Dependabot. Merge only after required CI passes on the
-  current head, required reviews and approvals are complete, and all open
-  review threads are resolved.
-- Fix or revert a red default branch before merging unrelated changes.
-  Never release or deploy from a red default branch.
-- Use the shared Dependabot template. Group compatible weekly updates,
-  separate potentially breaking major updates, and process urgent security
-  updates outside the weekly schedule.
+Use [ADR-061](decisions/ADR-061-hybrid-dependabot-verification.md) to select
+the applicable dependency verification lane. Observe current required
+checks and review gates until the authorized rollout. Apply ADR-037 to
+other pull requests. Fix or revert a red main and never release or deploy
+from it.
 
 ## Other pull requests
 
