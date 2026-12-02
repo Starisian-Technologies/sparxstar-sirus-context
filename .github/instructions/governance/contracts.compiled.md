@@ -1,4 +1,4 @@
-# Cross-Repo Contracts — Auto-synced from registry@f7a3ba4
+# Cross-Repo Contracts — Auto-synced from registry@8f88c3f
 # DO NOT EDIT — this file is overwritten on every registry change
 
 <!-- source: contracts/3iatlas-node-standard.md -->
