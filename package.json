@@ -37,7 +37,7 @@
     "globals": "^17.14.0",
     "postcss": "^8.5.33",
     "postcss-cli": "^12.0.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "rollup": "^4.68.8",
     "stylelint": "^16.26.1",
     "stylelint-config-standard": "^39.0.1"
