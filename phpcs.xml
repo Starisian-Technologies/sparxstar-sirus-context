@@ -95,8 +95,8 @@
 
     minimum_supported_wp_version must match "Requires at least" in
     sparxstar-sirus-context.php. Nothing in the sniff selection below reads it
-    today — the WordPress.WP.Deprecated* sniffs that consume it are loaded by
-    phpcs.xml.dist, not here — so it is inert rather than load-bearing. It is
+    today — the WordPress.WP.Deprecated* sniffs that consume it are not loaded
+    by this ruleset — so it is inert rather than load-bearing. It is
     kept and kept correct so that adding a WP sniff here cannot silently
     inherit a floor four minors below the one the plugin actually declares.
   -->
