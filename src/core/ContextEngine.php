@@ -34,7 +34,7 @@ final class ContextEngine
     /**
      * Keep the PHP session credential out of localized scripts and pulses.
      *
-     * @return array{string, ?string} Public session identifier and bound device ID.
+     * @return array{string, ?string, ?string} Public session identifier and bound device credentials.
      */
     private static function resolveSession(?DeviceRecord $device = null): array
     {
@@ -48,13 +48,28 @@ final class ContextEngine
             SparxstarUECSessionManager::set_all([ 'sirus_session_id' => $id ]);
         }
         if ($device !== null) {
-            SparxstarUECSessionManager::set_all([ 'sirus_device_id' => $device->device_id ]);
+            SparxstarUECSessionManager::set_all([
+                'sirus_device_id'     => $device->device_id,
+                'sirus_device_secret' => $device->device_secret,
+            ]);
         }
         $bound = SparxstarUECSessionManager::get('sirus_device_id');
+        $secret = SparxstarUECSessionManager::get('sirus_device_secret');
         if (! $active && session_status() === PHP_SESSION_ACTIVE) {
             session_write_close();
         }
-        return [ $id, $bound ];
+        return [ $id, $bound, $secret ];
+    }
+
+    /**
+     * Retrieve credentials bound to the current server session.
+     *
+     * @return array{string, string}
+     */
+    public static function sessionDeviceCredentials(): array
+    {
+        [ , $device_id, $device_secret ] = self::resolveSession();
+        return [ $device_id ?? '', $device_secret ?? '' ];
     }
 
     /**

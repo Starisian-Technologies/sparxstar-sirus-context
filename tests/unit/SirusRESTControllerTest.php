@@ -19,9 +19,13 @@ declare(strict_types=1);
 
 namespace Starisian\Sparxstar\Sirus\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Starisian\Sparxstar\Sirus\api\SirusRESTController;
+use Starisian\Sparxstar\Sirus\core\ContextEngine;
 use Starisian\Sparxstar\Sirus\core\DeviceContinuity;
+use Starisian\Sparxstar\Sirus\core\DeviceRecord;
 use Starisian\Sparxstar\Sirus\core\DeviceRepository;
+use Starisian\Sparxstar\Sirus\core\DeviceRepositoryInterface;
 use Starisian\Sparxstar\Sirus\core\IdentityResolver;
 use Starisian\Sparxstar\Sirus\core\NetworkContextBroker;
 use Starisian\Sparxstar\Sirus\core\PulseGenerator;
@@ -84,6 +88,53 @@ final class SirusRESTControllerTest extends SirusTestCase
             new SirusDeviceParser(),
             new NetworkContextBroker(),
         );
+    }
+
+    #[RunInSeparateProcess]
+    public function testRegistrationUsesSessionBoundCredentialsForDrift(): void
+    {
+        session_start();
+        $record = new DeviceRecord(
+            device_id: 'bound-device',
+            device_secret: 'bound-secret',
+            fingerprint_hash: 'old-fingerprint',
+            environment_json: '{}',
+            first_seen: time(),
+            last_seen: time(),
+            trust_level: 'anonymous',
+        );
+        $repository = new class ($record) implements DeviceRepositoryInterface {
+            public bool $drifted = false;
+
+            public function __construct(private DeviceRecord $record) {}
+            public function findByDeviceId(string $device_id): ?DeviceRecord
+            {
+                return $device_id === $this->record->device_id ? $this->record : null;
+            }
+            public function findByFingerprintHash(string $fingerprint_hash): ?DeviceRecord { return null; }
+            public function save(DeviceRecord $record): bool { return false; }
+            public function updateLastSeen(string $device_id): void {}
+            public function updateFingerprintHash(string $device_id, string $fingerprint_hash): void {}
+            public function incrementDriftScore(string $device_id): void { $this->drifted = true; }
+        };
+        ContextEngine::buildFromDevice($record);
+        session_write_close();
+        $controller = new SirusRESTController(
+            new DeviceContinuity($repository),
+            new PulseGenerator(),
+            new IdentityResolver(),
+            null,
+            new SirusDeviceParser(),
+            new NetworkContextBroker(),
+        );
+        $request = new \WP_REST_Request('POST', '/sparxstar/v1/device');
+        $request->set_param('visitor_id', 'changed-visitor');
+
+        $response = $controller->handle_device_register($request);
+
+        $this->assertInstanceOf(\WP_REST_Response::class, $response);
+        $this->assertSame('bound-device', $response->get_data()['device_id']);
+        $this->assertTrue($repository->drifted);
     }
 
     // ── register_routes() ─────────────────────────────────────────────────────

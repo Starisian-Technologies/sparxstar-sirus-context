@@ -277,6 +277,9 @@ final class SirusRESTController
         $device_secret_param = sanitize_text_field(
             wp_unslash((string) ($request->get_param('device_secret') ?? ''))
         );
+        if ($device_id_param === '' && $device_secret_param === '') {
+            [ $device_id_param, $device_secret_param ] = ContextEngine::sessionDeviceCredentials();
+        }
 
         $user_agent = sanitize_text_field(
             wp_unslash((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))

@@ -52,6 +52,26 @@ final class ContextEngineTest extends TestCase
         }
     }
 
+    public function testDeviceCredentialsRemainBoundToTheServerSession(): void
+    {
+        $record = new \Starisian\Sparxstar\Sirus\core\DeviceRecord(
+            device_id: 'bound-device',
+            device_secret: 'bound-secret',
+            fingerprint_hash: 'fingerprint',
+            environment_json: '{}',
+            first_seen: time(),
+            last_seen: time(),
+            trust_level: 'anonymous',
+        );
+        ContextEngine::buildFromDevice($record);
+        session_write_close();
+
+        $this->assertSame(
+            ['bound-device', 'bound-secret'],
+            ContextEngine::sessionDeviceCredentials()
+        );
+    }
+
     /**
      * current() returns a SirusContext instance.
      */

@@ -16,7 +16,6 @@
     const nonce = localized.nonce || context?.nonce || '';
     const restUrls = localized.rest_urls || {};
     const debug = !!localized.debug;
-    const deviceStorageKey = 'sparxstar_device_credentials';
     let deviceCredentials = null;
 
     const log = (msg, data) => {
@@ -100,12 +99,6 @@
         // The consent-gated integrator also serves legacy UEC installations.
         if (context?.rest_url && fingerprint) {
             const endpoint = context.rest_url.replace(/\/$/, '') + '/sparxstar/v1/device';
-            try {
-                deviceCredentials =
-                    JSON.parse(window.localStorage.getItem(deviceStorageKey)) || deviceCredentials;
-            } catch {
-                // Storage may be unavailable.
-            }
             return send(endpoint, {
                 visitor_id: fingerprint,
                 environment_data: identifiersData?.technical?.raw || {},
@@ -118,14 +111,6 @@
                         device_id: result.device_id,
                         device_secret: result.device_secret,
                     };
-                    try {
-                        window.localStorage.setItem(
-                            deviceStorageKey,
-                            JSON.stringify(deviceCredentials)
-                        );
-                    } catch {
-                        // Keep the credentials in memory when storage is unavailable.
-                    }
                 }
                 context.device_id = result.device_id;
                 context.context_token = result.context_token;
