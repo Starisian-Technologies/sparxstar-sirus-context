@@ -81,20 +81,26 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
      */
     public function save(DeviceRecord $record): bool
     {
-        $result = $this->wpdb->replace(
-            $this->table,
-            [
-                'device_id'        => $record->device_id,
-                'device_secret'    => $record->device_secret,
-                'fingerprint_hash' => $record->fingerprint_hash,
-                'environment_json' => $record->environment_json,
-                'first_seen'       => $record->first_seen,
-                'last_seen'        => $record->last_seen,
-                'trust_level'      => $record->trust_level,
-                'drift_score'      => $record->drift_score,
-            ],
-            [ '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d' ]
-        );
+        // A wpdb error dump would include the device secret and environment JSON.
+        $previous = $this->wpdb->suppress_errors();
+        try {
+            $result = $this->wpdb->replace(
+                $this->table,
+                [
+                    'device_id'        => $record->device_id,
+                    'device_secret'    => $record->device_secret,
+                    'fingerprint_hash' => $record->fingerprint_hash,
+                    'environment_json' => $record->environment_json,
+                    'first_seen'       => $record->first_seen,
+                    'last_seen'        => $record->last_seen,
+                    'trust_level'      => $record->trust_level,
+                    'drift_score'      => $record->drift_score,
+                ],
+                [ '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d' ]
+            );
+        } finally {
+            $this->wpdb->suppress_errors($previous);
+        }
 
         return $result !== false;
     }
@@ -106,13 +112,16 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
      */
     public function updateLastSeen(string $device_id): void
     {
-        $this->wpdb->update(
+        $updated = $this->wpdb->update(
             $this->table,
             [ 'last_seen' => time() ],
             [ 'device_id' => $device_id ],
             [ '%d' ],
             [ '%s' ]
         );
+        if ($updated === false) {
+            throw new \RuntimeException('[Sirus] Device update failed.');
+        }
     }
 
     /**
@@ -127,7 +136,7 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
      */
     public function updateFingerprintHash(string $device_id, string $fingerprint_hash): void
     {
-        $this->wpdb->update(
+        $updated = $this->wpdb->update(
             $this->table,
             [
                 'fingerprint_hash' => $fingerprint_hash,
@@ -137,6 +146,9 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
             [ '%s', '%d' ],
             [ '%s' ]
         );
+        if ($updated === false) {
+            throw new \RuntimeException('[Sirus] Device update failed.');
+        }
     }
 
     /**
@@ -152,13 +164,16 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
     {
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $sql = $this->wpdb->prepare(
-            'UPDATE `%s` SET `drift_score` = `drift_score` + 1, `last_seen` = %d WHERE `device_id` = ' . $this->table,
+            'UPDATE %i SET `drift_score` = `drift_score` + 1, `last_seen` = %d WHERE `device_id` = %s',
+            $this->table,
             time(),
             $device_id
         );
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-        $this->wpdb->query($sql);
+        if ($this->wpdb->query($sql) !== 1) {
+            throw new \RuntimeException('[Sirus] Device drift increment failed.');
+        }
     }
 
     /**

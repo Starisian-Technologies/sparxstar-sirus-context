@@ -291,17 +291,22 @@ final class SirusRESTController
 
         $environment_data = $this->mergeEnvironmentFallbacks($environment_data, $user_agent, $raw_ip);
 
-        $device_record = $this->device_continuity->resolveDevice(
-            $device_id_param,
-            $device_secret_param,
-            $fingerprint_hash,
-            $environment_data
-        );
+        try {
+            $device_record = $this->device_continuity->resolveDevice(
+                $device_id_param,
+                $device_secret_param,
+                $fingerprint_hash,
+                $environment_data
+            );
+        } catch (\RuntimeException $error) {
+            error_log('[Sirus] Device resolution failed: ' . $error->getMessage());
+            return new WP_Error('sirus_device_unavailable', __('Device registration failed.', 'sparxstar-sirus'), [ 'status' => 500 ]);
+        }
 
         $context = ContextEngine::buildFromDevice($device_record);
         $token   = $this->network_context_broker->issueToken($context, wp_salt('auth'));
 
-        return new WP_REST_Response(
+        $response = new WP_REST_Response(
             [
                 'device_id'     => $device_record->device_id,
                 'device_secret' => $device_record->device_secret,
@@ -310,6 +315,14 @@ final class SirusRESTController
             ],
             200
         );
+        $ttl = (int) apply_filters('sparxstar_sirus_device_ttl_days', 90);
+        $response->header(
+            'Set-Cookie',
+            'spx_device_id=' . rawurlencode($device_record->device_id)
+            . '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' . max(0, $ttl * DAY_IN_SECONDS)
+            . (function_exists('is_ssl') && is_ssl() ? '; Secure' : '')
+        );
+        return $response;
     }
 
     /**

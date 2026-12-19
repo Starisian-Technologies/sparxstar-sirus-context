@@ -103,7 +103,7 @@
         _eventCount++;
 
         // Attach required fields to every payload.
-        payload.device_id  = DEVICE_ID;
+        payload.device_id  = ctx.device_id;
         payload.session_id = SESSION_ID;
         payload.context    = payload.context || buildContext();
 
@@ -185,6 +185,8 @@
 
         window.fetch = function (input, init) {
             var url = typeof input === 'string' ? input : (input && input.url) || '';
+            // Query strings can include signed context tokens and nonces.
+            url = url.split(/[?#]/)[0];
             var startMs = Date.now();
 
             return _nativeFetch(input, init).then(
@@ -244,7 +246,7 @@
         var _nativeSend  = XMLHttpRequest.prototype.send;
 
         XMLHttpRequest.prototype.open = function (method, url) {
-            this._sirusUrl     = String(url || '');
+            this._sirusUrl     = String(url || '').split(/[?#]/)[0];
             this._sirusMethod  = String(method || '');
             this._sirusStartMs = Date.now();
             return _nativeOpen.apply(this, arguments);
@@ -300,7 +302,7 @@
         sendToSirus({
             event_type: 'page_ready',
             timestamp:  Math.floor(Date.now() / 1000),
-            device_id:  DEVICE_ID,
+            device_id:  ctx.device_id,
             session_id: SESSION_ID,
             context:    buildContext(),
         });
@@ -312,7 +314,7 @@
             event_type: 'session_end',
             timestamp:  Math.floor(Date.now() / 1000),
             url:        window.location.pathname,
-            device_id:  DEVICE_ID,
+            device_id:  ctx.device_id,
             session_id: SESSION_ID,
             context:    buildContext(),
         };

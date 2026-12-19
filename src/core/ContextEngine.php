@@ -20,6 +20,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+use Starisian\SparxstarUEC\includes\SparxstarUECSessionManager;
 use Starisian\Sparxstar\Infrastructure\DTOs\CredentialTier;
 use Starisian\Sparxstar\Infrastructure\DTOs\TrustLevelPrimitive;
 use Starisian\Sparxstar\Infrastructure\Exceptions\ContextBootException;
@@ -30,6 +31,29 @@ use Starisian\Sparxstar\Infrastructure\Exceptions\ContextBootException;
  */
 final class ContextEngine
 {
+    /**
+     * Keep the PHP session credential out of localized scripts and pulses.
+     *
+     * @return array{string, ?string} Public session identifier and bound device ID.
+     */
+    private static function resolveSession(?DeviceRecord $device = null): array
+    {
+        $active = session_status() === PHP_SESSION_ACTIVE;
+        $id = SparxstarUECSessionManager::get('sirus_session_id');
+        if ($id === null) {
+            $id = wp_generate_uuid4();
+            SparxstarUECSessionManager::set_all([ 'sirus_session_id' => $id ]);
+        }
+        if ($device !== null) {
+            SparxstarUECSessionManager::set_all([ 'sirus_device_id' => $device->device_id ]);
+        }
+        $bound = SparxstarUECSessionManager::get('sirus_device_id');
+        if (! $active && session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        return [ $id, $bound ];
+    }
+
     /**
      * Returns a standardized context payload array for the current request.
      *
@@ -176,9 +200,7 @@ final class ContextEngine
             ? (string) get_current_network_id()
             : '1';
         $site_id    = (string) get_current_blog_id();
-        $session_id = (session_status() === PHP_SESSION_ACTIVE && session_id() !== '')
-            ? session_id()
-            : wp_generate_uuid4();
+        [ $session_id ] = self::resolveSession($device);
 
         $issued_at = time();
         $expires   = $issued_at + 300;
@@ -239,9 +261,16 @@ final class ContextEngine
             ? $raw_cookie
             : wp_generate_uuid4();
 
-        $session_id = (session_status() === PHP_SESSION_ACTIVE && session_id() !== '')
-            ? session_id()
-            : wp_generate_uuid4();
+        [ $session_id, $bound ] = self::resolveSession();
+
+        // A UUID cookie alone must never confer a stored credential tier.
+        global $wpdb;
+        if ($bound === $device_id && $wpdb instanceof \wpdb) {
+            $record = (new DeviceRepository($wpdb))->findByDeviceId($device_id);
+            if ($record !== null && $record->isActive()) {
+                return self::buildFromDevice($record);
+            }
+        }
 
         $trust_result = (new TrustEngine())->compute([]);
         $trust_level  = $trust_result['trust_level'];

@@ -74,6 +74,8 @@ final class SirusPlugin
     private function registerHooks(): void
     {
         add_action('rest_api_init', [ $this, 'registerRestRoutes' ]);
+        // Establish the front-end session before the theme sends output.
+        add_action('template_redirect', [ ContextEngine::class, 'current' ]);
         add_action('wp_enqueue_scripts', [ $this, 'enqueueAssets' ]);
         $this->initAdminPages();
 

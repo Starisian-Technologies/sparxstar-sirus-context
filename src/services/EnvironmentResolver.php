@@ -323,6 +323,9 @@ final class EnvironmentResolver
 
             $browserInfo = $dd->getClient();
             $osInfo      = $dd->getOs();
+            if (($osInfo['name'] ?? '') === 'Mac') {
+                $osInfo['name'] = 'macOS';
+            }
 
             return [
                 'browser_name'    => isset($browserInfo['name'])    && is_string($browserInfo['name']) ? $browserInfo['name'] : 'unknown',
