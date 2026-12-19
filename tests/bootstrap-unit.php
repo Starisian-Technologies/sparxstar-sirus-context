@@ -10,6 +10,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/integration/response-headers.php';
 
 $autoload = dirname(__DIR__) . '/vendor/autoload.php';
 if (file_exists($autoload)) {
@@ -1209,7 +1210,7 @@ if (!function_exists('get_current_blog_id')) {
      */
     function get_current_blog_id(): int
     {
-        return 1;
+        return (int) ($GLOBALS['current_blog_id'] ?? 1);
     }
 }
 
@@ -1704,7 +1705,7 @@ if (!function_exists('add_menu_page')) {
         string $menu_title,
         string $capability,
         string $menu_slug,
-        callable $callback = null,
+        ?callable $callback = null,
         string $icon_url = '',
         ?int $position = null
     ): string {

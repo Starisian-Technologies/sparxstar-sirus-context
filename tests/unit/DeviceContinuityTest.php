@@ -90,6 +90,7 @@ final class DeviceContinuityTest extends SirusTestCase
             public function updateFingerprintHash(string $device_id, string $fingerprint_hash): void
             {
                 $this->t->updatedFingerprints[$device_id] = $fingerprint_hash;
+                $this->incrementDriftScore($device_id);
             }
 
             public function incrementDriftScore(string $device_id): void

@@ -59,6 +59,7 @@ final class SparxstarUECSessionManager
             if (session_status() !== PHP_SESSION_ACTIVE && ! headers_sent()) {
                 $options = [
                     'name'            => 'spxenv',
+                    'use_strict_mode' => true,
                     'cookie_httponly' => true,
                     'cookie_samesite' => 'Lax',
                 ];

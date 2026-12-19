@@ -114,8 +114,8 @@ final class SirusRESTControllerTest extends SirusTestCase
             public function findByFingerprintHash(string $fingerprint_hash): ?DeviceRecord { return null; }
             public function save(DeviceRecord $record): bool { return false; }
             public function updateLastSeen(string $device_id): void {}
-            public function updateFingerprintHash(string $device_id, string $fingerprint_hash): void {}
-            public function incrementDriftScore(string $device_id): void { $this->drifted = true; }
+            public function updateFingerprintHash(string $device_id, string $fingerprint_hash): void { $this->drifted = true; }
+            public function incrementDriftScore(string $device_id): void {}
         };
         ContextEngine::buildFromDevice($record);
         session_write_close();

@@ -142,8 +142,12 @@ final class RestApiTest extends SirusTestCase
         $this->assertContains('sparxstar/v1/client-report', $routes);
     }
 
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
     public function testSuccessPathsForAllSixEndpoints(): void
     {
+        if (! defined('SPARXSTAR_PULSE_SIGNING_KEY')) {
+            define('SPARXSTAR_PULSE_SIGNING_KEY', bin2hex(random_bytes(32)));
+        }
         $device_request = $this->makeRequest(
             'POST',
             '/sparxstar/v1/device',
@@ -162,6 +166,7 @@ final class RestApiTest extends SirusTestCase
         $this->assertInstanceOf(\WP_REST_Response::class, $context_response);
         $this->assertSame('CLI', $context_response->get_data()['dev'] ?? null);
 
+        $GLOBALS['sirus_test_cookie_headers'] = [];
         $pulse_response = $this->controller->handle_generate_pulse(
             $this->makeRequest(
                 'POST',
@@ -175,8 +180,12 @@ final class RestApiTest extends SirusTestCase
         );
         $this->assertInstanceOf(\WP_REST_Response::class, $pulse_response);
         $this->assertSame(201, $pulse_response->get_status());
-        $this->assertStringContainsString('HttpOnly', (string) $pulse_response->get_header('Set-Cookie'));
-        $this->assertStringContainsString('SameSite=Strict', (string) $pulse_response->get_header('Set-Cookie'));
+        $this->assertCount(1, $GLOBALS['sirus_test_cookie_headers']);
+        [ $cookie, $replace ] = $GLOBALS['sirus_test_cookie_headers'][0];
+        $this->assertFalse($replace);
+        $this->assertStringStartsWith('Set-Cookie: spx_context_pulse=', $cookie);
+        $this->assertStringContainsString('HttpOnly', $cookie);
+        $this->assertStringContainsString('SameSite=Strict', $cookie);
 
         $identity_response = $this->controller->handle_get_identity(
             $this->makeRequest('GET', '/sparxstar/v1/identity', [ 'device_id' => 'CLI' ])

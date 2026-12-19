@@ -51,7 +51,7 @@ interface DeviceRepositoryInterface
     public function updateLastSeen(string $device_id): void;
 
     /**
-     * Updates the fingerprint_hash (and last_seen) for the given device_id.
+     * Atomically updates fingerprint_hash and last_seen and increments drift_score.
      *
      * @param string $device_id The device UUID to update.
      * @param string $fingerprint_hash New SHA-256 fingerprint hash.

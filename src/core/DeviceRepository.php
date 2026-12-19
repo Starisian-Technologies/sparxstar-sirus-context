@@ -125,7 +125,7 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
     }
 
     /**
-     * Updates the fingerprint_hash (and last_seen) for the given device_id.
+     * Atomically updates fingerprint_hash and last_seen and increments drift_score.
      *
      * Called when fingerprint drift is detected and the device has been authenticated
      * via its device_secret. The device_id remains the stable identity; we simply
@@ -136,18 +136,16 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
      */
     public function updateFingerprintHash(string $device_id, string $fingerprint_hash): void
     {
-        $updated = $this->wpdb->update(
+        $sql = $this->wpdb->prepare(
+            'UPDATE %i SET fingerprint_hash = %s, drift_score = drift_score + 1, last_seen = %d WHERE device_id = %s AND fingerprint_hash <> %s',
             $this->table,
-            [
-                'fingerprint_hash' => $fingerprint_hash,
-                'last_seen'        => time(),
-            ],
-            [ 'device_id' => $device_id ],
-            [ '%s', '%d' ],
-            [ '%s' ]
+            $fingerprint_hash,
+            time(),
+            $device_id,
+            $fingerprint_hash
         );
-        if ($updated === false) {
-            throw new \RuntimeException('[Sirus] Device update failed.');
+        if ($this->wpdb->query($sql) !== 1) {
+            throw new \RuntimeException('[Sirus] Device fingerprint and drift update failed.');
         }
     }
 

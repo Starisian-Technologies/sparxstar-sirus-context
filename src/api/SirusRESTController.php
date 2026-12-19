@@ -321,7 +321,7 @@ final class SirusRESTController
         $ttl = (int) apply_filters('sparxstar_sirus_device_ttl_days', 90);
         if (! headers_sent()) {
             header(
-                'Set-Cookie: spx_device_id=' . rawurlencode($device_record->device_id)
+                'Set-Cookie: ' . ContextEngine::deviceCookieName() . '=' . rawurlencode($device_record->device_id)
                 . '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' . max(0, $ttl * DAY_IN_SECONDS)
                 . (function_exists('is_ssl') && is_ssl() ? '; Secure' : ''),
                 false

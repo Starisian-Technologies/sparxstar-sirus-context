@@ -63,7 +63,35 @@ final class ContextEngineTest extends TestCase
             last_seen: time(),
             trust_level: 'anonymous',
         );
+        $original = session_id();
+        $public = ContextEngine::build()->session_id;
+        $bound = ContextEngine::buildFromDevice($record);
+        $rotated = session_id();
+        $this->assertNotSame($original, $rotated);
+        $this->assertSame($public, $bound->session_id);
         ContextEngine::buildFromDevice($record);
+        $this->assertSame($rotated, session_id());
+
+        $primary_cookie = ContextEngine::deviceCookieName();
+        $GLOBALS['current_blog_id'] = 2;
+        try {
+            $this->assertNotSame($primary_cookie, ContextEngine::deviceCookieName());
+            $this->assertSame(['', ''], ContextEngine::sessionDeviceCredentials());
+            $other = ContextEngine::buildFromDevice(new \Starisian\Sparxstar\Sirus\core\DeviceRecord(
+                device_id: 'other-device',
+                device_secret: 'other-secret',
+                fingerprint_hash: 'other-fingerprint',
+                environment_json: '{}',
+                first_seen: time(),
+                last_seen: time(),
+                trust_level: 'anonymous',
+            ));
+            $this->assertNotSame($public, $other->session_id);
+            $this->assertNotSame($rotated, session_id());
+        } finally {
+            $GLOBALS['current_blog_id'] = 1;
+        }
+        $this->assertSame($public, ContextEngine::build()->session_id);
         session_write_close();
 
         $this->assertSame(

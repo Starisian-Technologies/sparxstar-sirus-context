@@ -78,7 +78,6 @@ final class DeviceContinuity
                     // trust_level is preserved as the original credential tier so that
                     // TrustResolver::evaluate() can use it correctly.
                     $this->repository->updateFingerprintHash($device_id, $fingerprint_hash);
-                    $this->repository->incrementDriftScore($device_id);
 
                     return new DeviceRecord(
                         device_id:        $existing->device_id,

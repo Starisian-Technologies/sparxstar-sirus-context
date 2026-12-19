@@ -20,8 +20,8 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-use Starisian\SparxstarUEC\includes\SparxstarUECSessionManager;
 use Starisian\Sparxstar\Infrastructure\DTOs\CredentialTier;
+use Starisian\SparxstarUEC\includes\SparxstarUECSessionManager;
 use Starisian\Sparxstar\Infrastructure\DTOs\TrustLevelPrimitive;
 use Starisian\Sparxstar\Infrastructure\Exceptions\ContextBootException;
 
@@ -39,26 +39,48 @@ final class ContextEngine
     private static function resolveSession(?DeviceRecord $device = null): array
     {
         $active = session_status() === PHP_SESSION_ACTIVE;
-        $id = SparxstarUECSessionManager::get('sirus_session_id');
+        $scope  = self::siteSuffix();
+        $id     = SparxstarUECSessionManager::get('sirus_session_id' . $scope);
         if (session_status() !== PHP_SESSION_ACTIVE) {
             throw new ContextBootException('[Sirus] Context session could not be established.');
         }
-        if ($id === null) {
-            $id = wp_generate_uuid4();
-            SparxstarUECSessionManager::set_all([ 'sirus_session_id' => $id ]);
+        try {
+            if ($id === null) {
+                $id = wp_generate_uuid4();
+                SparxstarUECSessionManager::set_all([ 'sirus_session_id' . $scope => $id ]);
+            }
+            $bound  = SparxstarUECSessionManager::get('sirus_device_id' . $scope);
+            $secret = SparxstarUECSessionManager::get('sirus_device_secret' . $scope);
+            if ($device !== null && ($bound !== $device->device_id || $secret !== $device->device_secret)) {
+                // Rotate the PHP bearer credential, retaining the public continuity ID.
+                if (headers_sent() || ! session_regenerate_id(true)) {
+                    throw new ContextBootException('[Sirus] Device session rotation failed.');
+                }
+                $bound  = $device->device_id;
+                $secret = $device->device_secret;
+                SparxstarUECSessionManager::set_all([
+                    'sirus_device_id' . $scope     => $bound,
+                    'sirus_device_secret' . $scope => $secret,
+                ]);
+            }
+            return [ $id, $bound, $secret ];
+        } finally {
+            if (! $active) {
+                session_write_close();
+            }
         }
-        if ($device !== null) {
-            SparxstarUECSessionManager::set_all([
-                'sirus_device_id'     => $device->device_id,
-                'sirus_device_secret' => $device->device_secret,
-            ]);
-        }
-        $bound = SparxstarUECSessionManager::get('sirus_device_id');
-        $secret = SparxstarUECSessionManager::get('sirus_device_secret');
-        if (! $active && session_status() === PHP_SESSION_ACTIVE) {
-            session_write_close();
-        }
-        return [ $id, $bound, $secret ];
+    }
+
+    /** WordPress blog IDs are unique across networks in one installation. */
+    private static function siteSuffix(): string
+    {
+        $blog = get_current_blog_id();
+        return $blog === 1 ? '' : '_' . $blog;
+    }
+
+    public static function deviceCookieName(): string
+    {
+        return 'spx_device_id' . self::siteSuffix();
     }
 
     /**
@@ -135,7 +157,7 @@ final class ContextEngine
             $cached = ContextCache::get();
 
             // Evict expired context so downstream code always receives a fresh one.
-            if ($cached instanceof SirusContext && $cached->isExpired()) {
+            if ($cached instanceof SirusContext && ($cached->isExpired() || $cached->site_id !== (string) get_current_blog_id())) {
                 ContextCache::clear();
                 $cached = null;
             }
@@ -217,7 +239,7 @@ final class ContextEngine
         $network_id     = function_exists('get_current_network_id')
             ? (string) get_current_network_id()
             : '1';
-        $site_id    = (string) get_current_blog_id();
+        $site_id        = (string) get_current_blog_id();
         [ $session_id ] = self::resolveSession($device);
 
         $issued_at = time();
@@ -271,8 +293,8 @@ final class ContextEngine
 
         // Cookie access is intentionally isolated to this class.
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-        $raw_cookie = isset($_COOKIE['spx_device_id']) ? sanitize_text_field(
-            wp_unslash((string) $_COOKIE['spx_device_id'])
+        $raw_cookie = isset($_COOKIE[self::deviceCookieName()]) ? sanitize_text_field(
+            wp_unslash((string) $_COOKIE[self::deviceCookieName()])
         ) : '';
         // Validate UUID v4 format to prevent arbitrary strings from reaching the DB.
         $device_id = wp_is_uuid($raw_cookie, 4)
