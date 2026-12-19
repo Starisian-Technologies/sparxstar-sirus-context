@@ -316,12 +316,14 @@ final class SirusRESTController
             200
         );
         $ttl = (int) apply_filters('sparxstar_sirus_device_ttl_days', 90);
-        $response->header(
-            'Set-Cookie',
-            'spx_device_id=' . rawurlencode($device_record->device_id)
-            . '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' . max(0, $ttl * DAY_IN_SECONDS)
-            . (function_exists('is_ssl') && is_ssl() ? '; Secure' : '')
-        );
+        if (! headers_sent()) {
+            header(
+                'Set-Cookie: spx_device_id=' . rawurlencode($device_record->device_id)
+                . '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' . max(0, $ttl * DAY_IN_SECONDS)
+                . (function_exists('is_ssl') && is_ssl() ? '; Secure' : ''),
+                false
+            );
+        }
         return $response;
     }
 
@@ -431,11 +433,8 @@ final class SirusRESTController
 
         $response = new WP_REST_Response($response_data, 201);
 
-        if ($cookie_payload !== false) {
-            $response->header(
-                'Set-Cookie',
-                $this->buildPulseCookie(rawurlencode($cookie_payload), $pulse->expires)
-            );
+        if ($cookie_payload !== false && ! headers_sent()) {
+            header('Set-Cookie: ' . $this->buildPulseCookie(rawurlencode($cookie_payload), $pulse->expires), false);
         }
 
         return $response;

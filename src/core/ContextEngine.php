@@ -40,6 +40,9 @@ final class ContextEngine
     {
         $active = session_status() === PHP_SESSION_ACTIVE;
         $id = SparxstarUECSessionManager::get('sirus_session_id');
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            throw new ContextBootException('[Sirus] Context session could not be established.');
+        }
         if ($id === null) {
             $id = wp_generate_uuid4();
             SparxstarUECSessionManager::set_all([ 'sirus_session_id' => $id ]);

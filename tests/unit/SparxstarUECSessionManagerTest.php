@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace Starisian\Sparxstar\Sirus\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Starisian\SparxstarUEC\includes\SparxstarUECSessionManager;
 
 /**
@@ -165,6 +166,19 @@ final class SparxstarUECSessionManagerTest extends SirusTestCase
     {
         $result = SparxstarUECSessionManager::get_session_id();
         $this->assertIsString($result);
+    }
+
+    #[RunInSeparateProcess]
+    public function testHttpsSessionCookieIsSecure(): void
+    {
+        $_SERVER['HTTPS'] = 'on';
+        SparxstarUECSessionManager::get_session_id();
+
+        $this->assertSame(PHP_SESSION_ACTIVE, session_status());
+        $params = session_get_cookie_params();
+        $this->assertTrue($params['secure']);
+        $this->assertTrue($params['httponly']);
+        $this->assertSame('Lax', $params['samesite']);
     }
 
     // ── get() ─────────────────────────────────────────────────────────────────

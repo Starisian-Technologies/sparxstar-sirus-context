@@ -57,13 +57,15 @@ final class SparxstarUECSessionManager
     {
         try {
             if (session_status() !== PHP_SESSION_ACTIVE && ! headers_sent()) {
-                session_start(
-                    [
-                        'name'            => 'spxenv',
-                        'cookie_httponly' => true,
-                        'cookie_samesite' => 'Lax',
-                    ]
-                );
+                $options = [
+                    'name'            => 'spxenv',
+                    'cookie_httponly' => true,
+                    'cookie_samesite' => 'Lax',
+                ];
+                if (function_exists('is_ssl') && is_ssl()) {
+                    $options['cookie_secure'] = true;
+                }
+                session_start($options);
             }
 
             $_SESSION[ self::SESSION_NAMESPACE ] ??= [];

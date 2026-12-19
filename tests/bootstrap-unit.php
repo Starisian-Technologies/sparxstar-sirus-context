@@ -65,6 +65,13 @@ if (!defined('OBJECT')) {
     define('OBJECT', 'OBJECT');
 }
 
+if (!function_exists('is_ssl')) {
+    function is_ssl(): bool
+    {
+        return isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on';
+    }
+}
+
 if (!defined('SPX_ENV_CHECK_PLUGIN_FILE')) {
     define('SPX_ENV_CHECK_PLUGIN_FILE', dirname(__DIR__) . '/sparxstar-user-environment-check.php');
 }

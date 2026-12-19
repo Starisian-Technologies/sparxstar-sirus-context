@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace Starisian\Sparxstar\Sirus\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Starisian\Sparxstar\Infrastructure\DTOs\CredentialTier;
 use Starisian\Sparxstar\Infrastructure\DTOs\TrustLevelPrimitive;
+use Starisian\Sparxstar\Infrastructure\Exceptions\ContextBootException;
 use Starisian\Sparxstar\Sirus\core\ContextCache;
 use Starisian\Sparxstar\Sirus\core\ContextEngine;
 use Starisian\Sparxstar\Sirus\core\SirusContext;
@@ -20,6 +22,7 @@ use Starisian\Sparxstar\Sirus\core\SirusContext;
 /**
  * Validates the context building and caching behavior of ContextEngine.
  */
+#[RunTestsInSeparateProcesses]
 final class ContextEngineTest extends TestCase
 {
     /**
@@ -27,9 +30,26 @@ final class ContextEngineTest extends TestCase
      */
     protected function setUp(): void
     {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
         ContextCache::clear();
         // Ensure no stale cookie bleeds across tests.
         unset($_COOKIE['spx_device_id']);
+    }
+
+    public function testBuildThrowsWhenSessionCannotStart(): void
+    {
+        session_write_close();
+        ini_set('session.save_path', sys_get_temp_dir() . '/sirus-missing-session-directory');
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            $this->expectException(ContextBootException::class);
+            ContextEngine::build();
+        } finally {
+            restore_error_handler();
+        }
     }
 
     /**
