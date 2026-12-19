@@ -204,8 +204,7 @@
                 "source": "https://github.com/matomo-org/matomo",
                 "wiki": "https://developer.matomo.org/"
             },
-            "time": "2026-12-18T14:30:58+00:00",
-            "published-time": "2026-12-18T15:43:09+00:00"
+            "time": "2026-12-18T14:30:58+00:00"
         },
         {
             "name": "maxmind-db/reader",
@@ -376,8 +375,7 @@
                 "issues": "https://github.com/mustangostang/spyc/issues",
                 "source": "https://github.com/mustangostang/spyc/tree/0.6.3"
             },
-            "time": "2019-09-10T13:16:29+00:00",
-            "published-time": "2019-09-29T02:03:52+00:00"
+            "time": "2019-09-10T13:16:29+00:00"
         },
         {
             "name": "starisian/sparxstar-ouroboros-integrity",
@@ -6699,5 +6697,5 @@
     "platform-overrides": {
         "php": "8.2.29"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
