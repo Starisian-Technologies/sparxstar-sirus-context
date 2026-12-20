@@ -19,10 +19,8 @@
   "minimum-stability": "stable",
   "require": {
     "geoip2/geoip2": "^3.2",
-    "starisian/sparxstar-ouroboros-integrity": "^3.0"
-  },
-  "suggest": {
-    "matomo/device-detector": "^6.4 — Required for server-side UA parsing. Install via: composer require matomo/device-detector. Without this package, SirusDeviceParser returns empty device metadata."
+    "starisian/sparxstar-ouroboros-integrity": "^3.0",
+    "matomo/device-detector": "^6.4"
   },
   "require-dev": {
     "php-stubs/wordpress-stubs": "^7.1",

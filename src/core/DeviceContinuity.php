@@ -78,7 +78,6 @@ final class DeviceContinuity
                     // trust_level is preserved as the original credential tier so that
                     // TrustResolver::evaluate() can use it correctly.
                     $this->repository->updateFingerprintHash($device_id, $fingerprint_hash);
-                    $this->repository->incrementDriftScore($device_id);
 
                     return new DeviceRecord(
                         device_id:        $existing->device_id,
@@ -95,7 +94,7 @@ final class DeviceContinuity
 
                 // Fingerprint unchanged — STRONG_MATCH, touch last_seen and return.
                 $this->repository->updateLastSeen($device_id);
-                return $existing;
+                return $this->repository->findByDeviceId($device_id) ?? $existing;
             }
 
             // If secret mismatch or expired: fall through to fingerprint lookup.
@@ -116,7 +115,7 @@ final class DeviceContinuity
 
                 if ($match === MatchResult::STRONG_MATCH) {
                     $this->repository->updateLastSeen($by_fp->device_id);
-                    return $by_fp;
+                    return $this->repository->findByDeviceId($by_fp->device_id) ?? $by_fp;
                 }
 
                 // Future: component-based WEAK_MATCH could recover the device here.
@@ -159,7 +158,9 @@ final class DeviceContinuity
             drift_score:      0,
         );
 
-        $this->repository->save($record);
+        if (! $this->repository->save($record)) {
+            throw new \RuntimeException('[Sirus] Device registration could not be persisted.');
+        }
 
         return $record;
     }

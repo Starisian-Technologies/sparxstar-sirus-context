@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace Starisian\Sparxstar\Sirus\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Starisian\Sparxstar\Infrastructure\DTOs\CredentialTier;
 use Starisian\Sparxstar\Infrastructure\DTOs\TrustLevelPrimitive;
+use Starisian\Sparxstar\Infrastructure\Exceptions\ContextBootException;
 use Starisian\Sparxstar\Sirus\core\ContextCache;
 use Starisian\Sparxstar\Sirus\core\ContextEngine;
 use Starisian\Sparxstar\Sirus\core\SirusContext;
@@ -20,6 +22,7 @@ use Starisian\Sparxstar\Sirus\core\SirusContext;
 /**
  * Validates the context building and caching behavior of ContextEngine.
  */
+#[RunTestsInSeparateProcesses]
 final class ContextEngineTest extends TestCase
 {
     /**
@@ -27,9 +30,74 @@ final class ContextEngineTest extends TestCase
      */
     protected function setUp(): void
     {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
         ContextCache::clear();
         // Ensure no stale cookie bleeds across tests.
         unset($_COOKIE['spx_device_id']);
+    }
+
+    public function testBuildThrowsWhenSessionCannotStart(): void
+    {
+        session_write_close();
+        ini_set('session.save_path', sys_get_temp_dir() . '/sirus-missing-session-directory');
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            $this->expectException(ContextBootException::class);
+            ContextEngine::build();
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function testDeviceCredentialsRemainBoundToTheServerSession(): void
+    {
+        $record = new \Starisian\Sparxstar\Sirus\core\DeviceRecord(
+            device_id: 'bound-device',
+            device_secret: 'bound-secret',
+            fingerprint_hash: 'fingerprint',
+            environment_json: '{}',
+            first_seen: time(),
+            last_seen: time(),
+            trust_level: 'anonymous',
+        );
+        $original = session_id();
+        $public = ContextEngine::build()->session_id;
+        $bound = ContextEngine::buildFromDevice($record);
+        $rotated = session_id();
+        $this->assertNotSame($original, $rotated);
+        $this->assertSame($public, $bound->session_id);
+        ContextEngine::buildFromDevice($record);
+        $this->assertSame($rotated, session_id());
+
+        $primary_cookie = ContextEngine::deviceCookieName();
+        $GLOBALS['current_blog_id'] = 2;
+        try {
+            $this->assertNotSame($primary_cookie, ContextEngine::deviceCookieName());
+            $this->assertSame(['', ''], ContextEngine::sessionDeviceCredentials());
+            $other = ContextEngine::buildFromDevice(new \Starisian\Sparxstar\Sirus\core\DeviceRecord(
+                device_id: 'other-device',
+                device_secret: 'other-secret',
+                fingerprint_hash: 'other-fingerprint',
+                environment_json: '{}',
+                first_seen: time(),
+                last_seen: time(),
+                trust_level: 'anonymous',
+            ));
+            $this->assertNotSame($public, $other->session_id);
+            $this->assertNotSame($rotated, session_id());
+        } finally {
+            $GLOBALS['current_blog_id'] = 1;
+        }
+        $this->assertSame($public, ContextEngine::build()->session_id);
+        session_write_close();
+
+        $this->assertSame(
+            ['bound-device', 'bound-secret'],
+            ContextEngine::sessionDeviceCredentials()
+        );
     }
 
     /**

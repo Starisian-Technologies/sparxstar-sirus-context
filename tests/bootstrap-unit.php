@@ -10,6 +10,7 @@
  */
 
 declare(strict_types=1);
+require_once __DIR__ . '/integration/response-headers.php';
 
 $autoload = dirname(__DIR__) . '/vendor/autoload.php';
 if (file_exists($autoload)) {
@@ -63,6 +64,13 @@ if (!defined('ARRAY_N')) {
 
 if (!defined('OBJECT')) {
     define('OBJECT', 'OBJECT');
+}
+
+if (!function_exists('is_ssl')) {
+    function is_ssl(): bool
+    {
+        return isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on';
+    }
 }
 
 if (!defined('SPX_ENV_CHECK_PLUGIN_FILE')) {
@@ -730,9 +738,9 @@ if (!class_exists('wpdb')) {
          *
          * @param string $query SQL string.
          * @param string $output Output type constant (unused).
-         * @return array<string, mixed>|null Null to indicate no results.
+         * @return array<string, mixed>|object|null Null to indicate no results.
          */
-        public function get_row(string $query, string $output = ARRAY_A): ?array
+        public function get_row(string $query, string $output = OBJECT): array|object|null
         {
             unset($output);
             $this->queries[] = ['query' => $query];
@@ -1202,7 +1210,7 @@ if (!function_exists('get_current_blog_id')) {
      */
     function get_current_blog_id(): int
     {
-        return 1;
+        return (int) ($GLOBALS['current_blog_id'] ?? 1);
     }
 }
 
@@ -1697,7 +1705,7 @@ if (!function_exists('add_menu_page')) {
         string $menu_title,
         string $capability,
         string $menu_slug,
-        callable $callback = null,
+        ?callable $callback = null,
         string $icon_url = '',
         ?int $position = null
     ): string {

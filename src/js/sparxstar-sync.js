@@ -12,9 +12,11 @@
     window.SPARXSTAR = window.SPARXSTAR || {};
 
     const localized = window.sparxstarUserEnvData || {};
-    const nonce = localized.nonce || '';
+    const context = window.SirusContext;
+    const nonce = localized.nonce || context?.nonce || '';
     const restUrls = localized.rest_urls || {};
     const debug = !!localized.debug;
+    let deviceCredentials = null;
 
     const log = (msg, data) => {
         if (debug && window.console && console.debug) {
@@ -24,11 +26,14 @@
 
     function send(endpointUrl, payload) {
         if (!endpointUrl) return log('Missing endpoint URL.');
-        if (!nonce) return log('Missing nonce.');
+        if (!nonce) {
+            console.error('[SPARXSTAR Sync] Missing nonce.');
+            return Promise.resolve(null);
+        }
 
         const json = JSON.stringify(payload || {});
 
-        fetch(endpointUrl, {
+        return fetch(endpointUrl, {
             method: 'POST',
             // -------------------------------------------------------
             // 1. AUTHENTICATION FIX (Admin View)
@@ -44,20 +49,13 @@
         })
             .then((response) => {
                 if (!response.ok) {
-                    console.error(
-                        '[SPARXSTAR Sync] Server Error:',
-                        response.status,
-                        response.statusText
-                    );
+                    throw new Error('HTTP ' + response.status);
                 }
                 return response.json();
             })
-            .then((data) => {
-                log('Sent successfully.', { endpointUrl, serverResponse: data });
-            })
             .catch((err) => {
-                console.error('[SPARXSTAR Sync] Fetch failed:', err);
-                log('Fetch failed.', err.message);
+                console.error('[SPARXSTAR Sync] Request failed:', err.message);
+                return null;
             });
     }
 
@@ -98,6 +96,27 @@
     }
 
     function sendIdentifyingSnapshot(fingerprint, deviceHash, sessionId, identifiersData) {
+        // The consent-gated integrator also serves legacy UEC installations.
+        if (context?.rest_url && fingerprint) {
+            const endpoint = context.rest_url.replace(/\/$/, '') + '/sparxstar/v1/device';
+            return send(endpoint, {
+                visitor_id: fingerprint,
+                environment_data: identifiersData?.technical?.raw || {},
+                device_id: deviceCredentials?.device_id || '',
+                device_secret: deviceCredentials?.device_secret || '',
+            }).then((result) => {
+                if (!result?.device_id || !result.context_token) return;
+                if (result.device_secret) {
+                    deviceCredentials = {
+                        device_id: result.device_id,
+                        device_secret: result.device_secret,
+                    };
+                }
+                context.device_id = result.device_id;
+                context.context_token = result.context_token;
+                if (window.SIRUS) window.SIRUS.deviceId = result.device_id;
+            });
+        }
         if (!restUrls.identifiers) {
             return log('Identifiers endpoint missing.');
         }

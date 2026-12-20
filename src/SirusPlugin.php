@@ -68,12 +68,35 @@ final class SirusPlugin
         $this->registerHooks();
     }
 
+    private bool $skipContextAssets = false;
+
+    /** Legacy pages can render without context. Governed requests still fail closed. */
+    public function prepareFrontendContext(): void
+    {
+        global $wp;
+        $path = trim((string) ($wp->request ?? ''), '/');
+        if (! preg_match('~^(sparxstar|aiwa)(/|$)~i', $path)) {
+            $active = session_status() === PHP_SESSION_ACTIVE;
+            if (\Starisian\SparxstarUEC\includes\SparxstarUECSessionManager::get_session_id() === '') {
+                $this->skipContextAssets = true;
+                error_log('[Sirus] Session unavailable. Skipping legacy page context.');
+                return;
+            }
+            if (! $active) {
+                session_write_close();
+            }
+        }
+        ContextEngine::current();
+    }
+
     /**
      * Registers WordPress hooks used by this plugin.
      */
     private function registerHooks(): void
     {
         add_action('rest_api_init', [ $this, 'registerRestRoutes' ]);
+        // Establish the front-end session before the theme sends output.
+        add_action('template_redirect', [ $this, 'prepareFrontendContext' ]);
         add_action('wp_enqueue_scripts', [ $this, 'enqueueAssets' ]);
         $this->initAdminPages();
 
@@ -188,7 +211,7 @@ final class SirusPlugin
      */
     public function enqueueAssets(): void
     {
-        if (is_admin()) {
+        if (is_admin() || $this->skipContextAssets) {
             return;
         }
 

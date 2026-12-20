@@ -41,7 +41,8 @@
 
     var ENDPOINT = baseRestUrl + '/sirus/v1/event';
     // For sendBeacon (which cannot set custom headers) embed the nonce as a query param.
-    var SIGNED_ENDPOINT = ENDPOINT + '?_wpnonce=' + encodeURIComponent(ctx.nonce || '');
+    var separator = ENDPOINT.indexOf('?') === -1 ? '?' : '&';
+    var SIGNED_ENDPOINT = ENDPOINT + separator + '_wpnonce=' + encodeURIComponent(ctx.nonce || '');
     // Capture fetch before any interceptor override so directive fetches never self-log.
     var _directiveFetch = window.fetch;
 
@@ -103,7 +104,7 @@
         _eventCount++;
 
         // Attach required fields to every payload.
-        payload.device_id  = DEVICE_ID;
+        payload.device_id  = ctx.device_id;
         payload.session_id = SESSION_ID;
         payload.context    = payload.context || buildContext();
 
@@ -185,6 +186,9 @@
 
         window.fetch = function (input, init) {
             var url = typeof input === 'string' ? input : (input && input.url) || '';
+            var isTelemetry = url.indexOf(ENDPOINT) !== -1;
+            // Query strings can include signed context tokens and nonces.
+            url = url.split(/[?#]/)[0];
             var startMs = Date.now();
 
             return _nativeFetch(input, init).then(
@@ -192,7 +196,7 @@
                     if (!response.ok) {
                         // Never log errors about our own telemetry endpoint to prevent
                         // infinite feedback loops (e.g. expired nonce → 403 → log → 403 …).
-                        if (url.indexOf(ENDPOINT) !== -1) {
+                        if (isTelemetry) {
                             return response;
                         }
                         sendToSirus({
@@ -215,7 +219,7 @@
                 },
                 function (networkError) {
                     // Never log network errors about our own telemetry endpoint.
-                    if (url.indexOf(ENDPOINT) !== -1) {
+                    if (isTelemetry) {
                         return Promise.reject(networkError);
                     }
                     sendToSirus({
@@ -244,7 +248,8 @@
         var _nativeSend  = XMLHttpRequest.prototype.send;
 
         XMLHttpRequest.prototype.open = function (method, url) {
-            this._sirusUrl     = String(url || '');
+            this._sirusTelemetry = String(url || '').indexOf(ENDPOINT) !== -1;
+            this._sirusUrl     = String(url || '').split(/[?#]/)[0];
             this._sirusMethod  = String(method || '');
             this._sirusStartMs = Date.now();
             return _nativeOpen.apply(this, arguments);
@@ -259,7 +264,7 @@
                 if (xhr.readyState === 4) {
                     if (xhr.status === 0 || xhr.status >= 400) {
                         // Never log errors about our own telemetry endpoint.
-                        if ((xhr._sirusUrl || '').indexOf(ENDPOINT) === -1) {
+                        if (!xhr._sirusTelemetry) {
                             sendToSirus({
                                 event_type: xhr.status === 0 ? 'network_issue' : 'api_error',
                                 timestamp:  Math.floor(Date.now() / 1000),
@@ -300,7 +305,7 @@
         sendToSirus({
             event_type: 'page_ready',
             timestamp:  Math.floor(Date.now() / 1000),
-            device_id:  DEVICE_ID,
+            device_id:  ctx.device_id,
             session_id: SESSION_ID,
             context:    buildContext(),
         });
@@ -312,7 +317,7 @@
             event_type: 'session_end',
             timestamp:  Math.floor(Date.now() / 1000),
             url:        window.location.pathname,
-            device_id:  DEVICE_ID,
+            device_id:  ctx.device_id,
             session_id: SESSION_ID,
             context:    buildContext(),
         };
@@ -364,7 +369,7 @@
     (function fetchDirective() {
         if (!DEVICE_ID) return;
         var directiveUrl = ENDPOINT.replace('/event', '/directives')
-            + '?device_id=' + encodeURIComponent(DEVICE_ID)
+            + separator + 'device_id=' + encodeURIComponent(DEVICE_ID)
             + '&session_id=' + encodeURIComponent(SESSION_ID);
 
         // Use the pre-interceptor fetch reference to avoid self-logging.
