@@ -738,9 +738,9 @@ if (!class_exists('wpdb')) {
          *
          * @param string $query SQL string.
          * @param string $output Output type constant (unused).
-         * @return array<string, mixed>|null Null to indicate no results.
+         * @return array<string, mixed>|object|null Null to indicate no results.
          */
-        public function get_row(string $query, string $output = ARRAY_A): ?array
+        public function get_row(string $query, string $output = OBJECT): array|object|null
         {
             unset($output);
             $this->queries[] = ['query' => $query];

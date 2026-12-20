@@ -144,9 +144,17 @@ final readonly class DeviceRepository implements DeviceRepositoryInterface
             $device_id,
             $fingerprint_hash
         );
-        if ($this->wpdb->query($sql) !== 1) {
-            throw new \RuntimeException('[Sirus] Device fingerprint and drift update failed.');
+        $updated = $this->wpdb->query($sql);
+
+        if ($updated === 1) {
+            return;
         }
+
+        if ($updated === 0 && $this->findByDeviceId($device_id)?->fingerprint_hash === $fingerprint_hash) {
+            return;
+        }
+
+        throw new \RuntimeException('[Sirus] Device fingerprint and drift update failed.');
     }
 
     /**
