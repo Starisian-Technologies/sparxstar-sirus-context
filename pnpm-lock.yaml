@@ -27,8 +27,8 @@ importers:
         specifier: ^29.0.3
         version: 29.0.3(rollup@4.68.8)
       '@rollup/plugin-json':
-        specifier: ^6.1.0
-        version: 6.1.0(rollup@4.68.8)
+        specifier: ^6.2.0
+        version: 6.2.0(rollup@4.68.8)
       '@rollup/plugin-node-resolve':
         specifier: ^16.0.3
         version: 16.0.3(rollup@4.68.8)
@@ -359,16 +359,16 @@ packages:
       rollup: 4.68.8
     dev: true
 
-  /@rollup/plugin-json@6.1.0(rollup@4.68.8):
-    resolution: {integrity: sha512-EGI2te5ENk1coGeADSIwZ7G2Q8CJS2sF120T7jLw4xFw9n7wIOXHo+kIYRAoVpJAN+kmqZSoO3Fp4JtoNF4ReA==}
+  /@rollup/plugin-json@6.2.0(rollup@4.68.8):
+    resolution: {integrity: sha512-ymyK4zCru6N7F2rbdjb6EbI0IcaF747OjYfT31zCsPMtBjMTTQ+HkYeepKIHWz+7QO+/pj8eWujfQoLMVIADVA==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
+      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
     dependencies:
-      '@rollup/pluginutils': 5.5.1(rollup@4.68.8)
+      '@rollup/pluginutils': 5.6.1(rollup@4.68.8)
       rollup: 4.68.8
     dev: true
 
@@ -413,7 +413,22 @@ packages:
       rollup:
         optional: true
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
+      estree-walker: 2.0.2
+      picomatch: 4.0.7
+      rollup: 4.68.8
+    dev: true
+
+  /@rollup/pluginutils@5.6.1(rollup@4.68.8):
+    resolution: {integrity: sha512-UlITTvTz384lAedpWucinI8jncqZ8tTf4CqupMVwu5NAoLYkugx4qQuw6WhST2gYKjg5UKiklmg32imWF2bX8Q==}
+    engines: {node: '>=14.0.0'}
+    peerDependencies:
+      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
+    peerDependenciesMeta:
+      rollup:
+        optional: true
+    dependencies:
+      '@types/estree': 1.0.11
       estree-walker: 2.0.2
       picomatch: 4.0.7
       rollup: 4.68.8
@@ -629,10 +644,6 @@ packages:
 
   /@rtsao/scc@1.1.0:
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
-    dev: true
-
-  /@types/estree@1.0.10:
-    resolution: {integrity: sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g==}
     dev: true
 
   /@types/estree@1.0.11:
@@ -1962,7 +1973,7 @@ packages:
   /is-reference@1.2.1:
     resolution: {integrity: sha512-U82MsXXiFIrjCK4otLT+o2NA2Cd2g5MLoOVXUZjIOhLurrRxpEXzI8O0KZHr3IjLvlAH1kTPYSuqer5T9ZVBKQ==}
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
     dev: true
 
   /is-regex@1.2.1:
